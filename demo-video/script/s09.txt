@@ -1,0 +1,1 @@
+Two lessons worth keeping. First, spans and breadcrumbs are independent pipelines — delete one, the other still works. Second, spans end themselves in the callback form. The manual A P Is exist, but a forgotten end call fails silently. Default to the callback.

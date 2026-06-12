@@ -5,3 +5,9 @@ dist/
 .env.*.local
 *.log
 .DS_Store
+.vercel
+
+# HyperFrames video renders (96MB+, exceeds GitHub limits)
+demo-video/renders/
+# Locally installed agent skills (reinstall: npx skills add heygen-com/hyperframes)
+.agents/

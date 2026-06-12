@@ -1,0 +1,1 @@
+Here is the result in Sentry. Every grid interaction emits the whole span family. The custom U I load players span from the browser, the H T T P spans in between, and the server's load, filter, and sort spans — with the simulated database read standing out at around one hundred fifty milliseconds.

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0a1628;
+      }
+      .slide {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform-origin: 50% 50%;
+      }
+      /* Later slides stack above earlier ones so each crossfade
+         is "incoming fades in over outgoing". */
+      #slide-01 { z-index: 1; }
+      #slide-02 { z-index: 2; }
+      #slide-03 { z-index: 3; }
+      #slide-04 { z-index: 4; }
+      #slide-05 { z-index: 5; }
+      #slide-06 { z-index: 6; }
+      #slide-07 { z-index: 7; }
+      #slide-08 { z-index: 8; }
+      #slide-09 { z-index: 9; }
+      #slide-10 { z-index: 10; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="158.75"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Slides: alternate track 1/2 so each extends 0.6s under the next
+           slide's crossfade without same-track overlap. Timing derived from
+           narration durations: 0.5s lead-in + audio + 1.0s tail per scene. -->
+      <img id="slide-01" class="clip slide" src="assets/slides/slide-01.png" data-start="0"       data-duration="14.58"  data-track-index="1" />
+      <img id="slide-02" class="clip slide" src="assets/slides/slide-02.png" data-start="13.98"   data-duration="16.436" data-track-index="2" />
+      <img id="slide-03" class="clip slide" src="assets/slides/slide-03.png" data-start="29.816"  data-duration="17.46"  data-track-index="1" />
+      <img id="slide-04" class="clip slide" src="assets/slides/slide-04.png" data-start="46.676"  data-duration="19.529" data-track-index="2" />
+      <img id="slide-05" class="clip slide" src="assets/slides/slide-05.png" data-start="65.605"  data-duration="15.049" data-track-index="1" />
+      <img id="slide-06" class="clip slide" src="assets/slides/slide-06.png" data-start="80.055"  data-duration="18.633" data-track-index="2" />
+      <img id="slide-07" class="clip slide" src="assets/slides/slide-07.png" data-start="98.088"  data-duration="16.649" data-track-index="1" />
+      <img id="slide-08" class="clip slide" src="assets/slides/slide-08.png" data-start="114.137" data-duration="15.284" data-track-index="2" />
+      <img id="slide-09" class="clip slide" src="assets/slides/slide-09.png" data-start="128.821" data-duration="16.244" data-track-index="1" />
+      <img id="slide-10" class="clip slide" src="assets/slides/slide-10.png" data-start="144.465" data-duration="14.279" data-track-index="2" />
+
+      <!-- Narration: one segment per slide, starts 0.5s after its slide. -->
+      <audio id="vo-01" class="clip" src="assets/audio/narration-01.wav" data-duration="12.48" data-start="0.5"     data-track-index="5"></audio>
+      <audio id="vo-02" class="clip" src="assets/audio/narration-02.wav" data-duration="14.336" data-start="14.48"   data-track-index="5"></audio>
+      <audio id="vo-03" class="clip" src="assets/audio/narration-03.wav" data-duration="15.36" data-start="30.316"  data-track-index="5"></audio>
+      <audio id="vo-04" class="clip" src="assets/audio/narration-04.wav" data-duration="17.43" data-start="47.176"  data-track-index="5"></audio>
+      <audio id="vo-05" class="clip" src="assets/audio/narration-05.wav" data-duration="12.95" data-start="66.105"  data-track-index="5"></audio>
+      <audio id="vo-06" class="clip" src="assets/audio/narration-06.wav" data-duration="16.534" data-start="80.555"  data-track-index="5"></audio>
+      <audio id="vo-07" class="clip" src="assets/audio/narration-07.wav" data-duration="14.55" data-start="98.588"  data-track-index="5"></audio>
+      <audio id="vo-08" class="clip" src="assets/audio/narration-08.wav" data-duration="13.184" data-start="114.637" data-track-index="5"></audio>
+      <audio id="vo-09" class="clip" src="assets/audio/narration-09.wav" data-duration="14.144" data-start="129.321" data-track-index="5"></audio>
+      <audio id="vo-10" class="clip" src="assets/audio/narration-10.wav" data-duration="12.779" data-start="144.965" data-track-index="5"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // [start, sceneDur] per slide — keep in sync with data-start above.
+      const scenes = [
+        [0, 13.98],
+        [13.98, 15.836],
+        [29.816, 16.86],
+        [46.676, 18.929],
+        [65.605, 14.449],
+        [80.055, 18.033],
+        [98.088, 16.049],
+        [114.137, 14.684],
+        [128.821, 15.644],
+        [144.465, 14.279],
+      ];
+      const EASES = ["power2.inOut", "power3.out", "sine.inOut"];
+
+      scenes.forEach(([start, dur], i) => {
+        const id = "#slide-" + String(i + 1).padStart(2, "0");
+        // Entrance: slide 1 fades up from the background; later slides
+        // crossfade in over the previous slide (which has no exit tween —
+        // the incoming fade IS the transition).
+        if (i === 0) {
+          tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0.05);
+        } else {
+          tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: EASES[i % EASES.length] }, start);
+        }
+        // Ken Burns: slow drift, alternating in/out so consecutive scenes differ.
+        if (i % 2 === 0) {
+          tl.fromTo(id, { scale: 1 }, { scale: 1.045, duration: dur + 0.6, ease: "none" }, start);
+        } else {
+          tl.fromTo(id, { scale: 1.045 }, { scale: 1, duration: dur + 0.6, ease: "none" }, start);
+        }
+      });
+
+      // Final scene only: fade to background before the video ends.
+      tl.to("#slide-10", { opacity: 0, duration: 0.8, ease: "power2.in" }, 157.8);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

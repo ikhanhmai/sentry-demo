@@ -1,0 +1,1 @@
+The app is simple on purpose. Forty eight star players, live search, nation and position filters, and an infographic detail modal. Every interaction triggers a real A P I call — something to trace. And every click leaves a story behind — something to breadcrumb.

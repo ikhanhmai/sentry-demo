@@ -1,0 +1,1 @@
+Custom spans are just a callback. Wrap the work in start span, give it a name and attributes, and it ends itself when the promise settles. Attributes like filter nation and player count make spans queryable in Sentry — not just timed.

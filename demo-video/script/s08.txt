@@ -1,0 +1,1 @@
+Breadcrumbs are cheap and invisible — until something breaks. That is why this demo ships a break the app button. It throws on both client and server, and the resulting issues carry the full ordered trail of everything the user did before the crash.

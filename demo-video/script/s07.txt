@@ -1,0 +1,1 @@
+And this is the money shot. One trace, full stack. The browser span parents the server spans in a single waterfall. On the right, the breadcrumb trail — the user clicked a filter, the grid loaded four French players, the fetch fired. Timing data and user story, side by side.

@@ -1,0 +1,1 @@
+When your app breaks, two questions matter. Where did the time go, and what did the user do right before it broke? This demo answers both with Sentry — custom spans and breadcrumbs, wrapped around a World Cup twenty twenty six player grid.

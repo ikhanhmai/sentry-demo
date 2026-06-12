@@ -1,0 +1,1 @@
+Click a player card, and one distributed trace is born. The browser opens a custom span called open player detail, the fetch carries trace headers to Express, and the server computes stats inside its own span — with simulated latency, so the waterfall has something to show.
