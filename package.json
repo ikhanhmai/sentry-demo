@@ -1,0 +1,13 @@
+{
+  "name": "sentry-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "World Cup 2026 player grid demonstrating Sentry custom spans and breadcrumbs",
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,green \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

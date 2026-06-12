@@ -1,0 +1,23 @@
+{
+  "name": "sentry-demo-server",
+  "version": "1.0.0",
+  "description": "Express API demonstrating Sentry custom spans and breadcrumbs",
+  "main": "index.js",
+  "directories": {
+    "lib": "lib"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "node --watch --import ./instrument.mjs server.mjs",
+    "start": "node --import ./instrument.mjs server.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@sentry/node": "^10.57.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1"
+  }
+}
