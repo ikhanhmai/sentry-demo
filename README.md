@@ -58,6 +58,48 @@ Breadcrumb sources: `client/src/App.tsx`, server route/repository files.
 | `GET /api/players?fail=1` | Throws on purpose (server breadcrumb demo) |
 | `GET /api/health` | Liveness check |
 
+## How Spans End (no manual `end()` here — by design)
+
+Every custom span in this repo uses the **callback form**, which ends the span automatically when the callback returns or its promise settles (exceptions also end it and mark it errored):
+
+```js
+Sentry.startSpan({ op: "db", name: "players.load" }, async (span) => {
+  // ... work ...
+}); // ← span ends here, automatically. Leak-proof.
+```
+
+Sentry v10 has two manual alternatives — both ended by calling `span.end()` yourself:
+
+```js
+// 1. startInactiveSpan — lifetime crosses functions/handlers; does NOT nest children
+const span = Sentry.startInactiveSpan({ op: "ui.action", name: "modal.session" });
+span.end(); // call later, from anywhere
+
+// 2. startSpanManual — children nest, but end-time is an event, not function return
+Sentry.startSpanManual({ op: "http.server", name: "stream" }, (span) => {
+  res.on("finish", () => span.end());
+});
+```
+
+| Span scope | Use |
+|---|---|
+| One function's work (this whole app) | `startSpan(opts, cb)` — auto-ends |
+| Crosses handlers, no child nesting needed | `startInactiveSpan` + `span.end()` |
+| Needs nesting, ends on an event | `startSpanManual` + `span.end()` |
+
+A forgotten `span.end()` fails **silently** (span never exported, trace renders with a hole) — that's why the auto-ending callback form is the right default.
+
+## Spans vs Breadcrumbs — Independent Pipelines
+
+Removing every `addBreadcrumb` call would not change the trace tree at all, and `tracesSampleRate: 0` would not remove breadcrumbs from issues:
+
+| | Built from | Visible in |
+|---|---|---|
+| Trace waterfall (tree UI) | Spans only (`startSpan` nesting + propagated `trace_id`/`parent_span_id`) | Explore → Traces |
+| Breadcrumbs | `addBreadcrumb` + auto crumbs (clicks, fetch, console), buffered client-side | Breadcrumbs section **inside an Issue** — they only surface when an error event is captured |
+
+They meet in one place: an error event records the `trace_id` active at capture time, which powers the "View Trace" link on an issue — that link comes from the tracing side, not breadcrumbs. This is also why the 💥 button exists: without an error event, breadcrumbs are invisible.
+
 ## Notes
 
 - `tracesSampleRate: 1.0` on both sides — demo setting, lower it for real apps.
